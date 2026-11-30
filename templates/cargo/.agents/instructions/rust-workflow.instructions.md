@@ -103,8 +103,8 @@ This repository uses the pre-commit framework (configured via `prek.toml`) to ma
 
 - **pre-commit stage** (on `git commit`): runs `cargo fmt` (formats code), `cargo check`, `cargo clippy`, and `rumdl fmt` (formats markdown)
 - **pre-push stage** (on `git push`): runs two test hooks sequentially:
-  - `test` — nextest (via `cargo run --package cargo-bin -- cargo-nextest run --workspace --all-targets --all-features`, auto-installs via binstall on first run)
-  - `test-docs` — doctests via `cargo test --doc --workspace` (from FeryET/pre-commit-rust)
+    - `test` — nextest (via `cargo run --package cargo-bin -- cargo-nextest run --workspace --all-targets --all-features`, auto-installs via binstall on first run)
+    - `test-docs` — doctests via `cargo test --doc --workspace` (from FeryET/pre-commit-rust)
 
 To install or update hooks locally, run:
 

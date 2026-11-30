@@ -8,16 +8,16 @@ applyTo: "pyproject.toml, prek.toml, opencode.json, .commitlintrc.mjs, .github/w
 
 - Preserve the UV-first workflow for install/test/build and local hooks.
 - Keep version constraints intentional:
-  - `requires-python = ">=3.14.0"`
-  - `[tool.uv].required-version = ">=0.11.0"`
+    - `requires-python = ">=3.14.0"`
+    - `[tool.uv].required-version = ">=0.11.0"`
 - Keep CI commands in `.github/workflows/ci.yml` aligned with repository policy:
-  - `uv sync --locked`
-  - `uv run --locked pytest`
-  - `uv run --locked rumdl check`
-  - `uv run --locked ruff check`
-  - `uv run --locked ruff format --check`
-  - `uv run --locked ty`
-  - `uv build`
+    - `uv sync --locked`
+    - `uv run --locked pytest`
+    - `uv run --locked rumdl check`
+    - `uv run --locked ruff check`
+    - `uv run --locked ruff format --check`
+    - `uv run --locked ty`
+    - `uv build`
 - Prefer `uv run --locked ...` for Python lint/format/test commands.
 - Keep commit-message conventions compatible with `.commitlintrc.mjs` (`@commitlint/config-conventional`).
 - When changing dependency config, ensure `uv.lock` stays in sync and `dependabot.yml` remains accurate.

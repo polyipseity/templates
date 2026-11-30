@@ -12,7 +12,7 @@ applyTo: "tests/**/*.py, .agents/skills/**/tests_*.py"
 - Prefer explicit, descriptive assertions and failure messages.
 - For static-policy checks (exports/docstrings), prefer AST parsing over importing modules with side effects.
 - Keep tests in the configured paths:
-  - `tests/`
-  - `.agents/skills/**/tests_*`
+    - `tests/`
+    - `.agents/skills/**/tests_*`
 
 Run test validation with `uv run --locked pytest` (or `bun run test`).

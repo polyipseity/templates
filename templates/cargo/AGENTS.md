@@ -10,13 +10,13 @@
 ## Architecture
 
 - Agent customization is file-driven:
-  - `opencode.json` registers `.agents/instructions/**/*.md` and `.agents/skills/`
-  - `.opencode/commands/` mirrors prompt workflows for OpenCode consumers
-  - `.vscode/settings.json` defines terminal auto-approve patterns and editor behavior
+    - `opencode.json` registers `.agents/instructions/**/*.md` and `.agents/skills/`
+    - `.opencode/commands/` mirrors prompt workflows for OpenCode consumers
+    - `.vscode/settings.json` defines terminal auto-approve patterns and editor behavior
 - Repository automation currently lives in:
-  - `.github/workflows/ci.yml` for CI scaffolding
-  - `.github/dependabot.yml` for dependency-update scope
-  - `.commitlintrc.mjs` for commit message policy
+    - `.github/workflows/ci.yml` for CI scaffolding
+    - `.github/dependabot.yml` for dependency-update scope
+    - `.commitlintrc.mjs` for commit message policy
 - Formatting and newline behavior come from `.editorconfig`, `.gitattributes`, `.markdownlint.jsonc`, and `.agents/.markdownlint.jsonc`.
 
 ## Build and Test

@@ -10,20 +10,20 @@
 - This repository is a Bun-first template with optional UV-backed Python quality gates.
 - The current scaffold is intentionally minimal (`src/`, `tests/`, `scripts/` contain placeholders until features are added).
 - Runtime/config boundaries are file-driven:
-  - `package.json` + `bunfig.toml` for JS/task orchestration
-  - `pyproject.toml` + `uv.lock` only when Python tooling is enabled
-  - `opencode.json` for agent instruction/skill discovery
+    - `package.json` + `bunfig.toml` for JS/task orchestration
+    - `pyproject.toml` + `uv.lock` only when Python tooling is enabled
+    - `opencode.json` for agent instruction/skill discovery
 
 ## Build and Test
 
 - Install dependencies with Bun:
-  - `bun install --frozen-lockfile --ignore-scripts`
+    - `bun install --frozen-lockfile --ignore-scripts`
 - Standard project checks:
-  - `bun run check`
-  - `bun run test`
-  - `bun run build`
+    - `bun run check`
+    - `bun run test`
+    - `bun run build`
 - Formatting:
-  - `bun run format`
+    - `bun run format`
 - When Python tooling is enabled, prefer locked UV execution (for example, `uv sync --locked`, `uv run --locked ruff check`, `uv run --locked pytest`).
 
 ## Conventions

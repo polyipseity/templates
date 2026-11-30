@@ -21,10 +21,10 @@ applyTo: "scripts/**"
 ## Line endings and permissions
 
 - Respect both `.editorconfig` and `.gitattributes`:
-  - `*.sh` uses LF
-  - `*.ps1` uses CRLF
-  - `*.bat` uses CRLF
-  - additional script types should get explicit policy before widespread use
+    - `*.sh` uses LF
+    - `*.ps1` uses CRLF
+    - `*.bat` uses CRLF
+    - additional script types should get explicit policy before widespread use
 - On non-Windows platforms, shell scripts intended for direct execution should have executable bits tracked correctly in Git.
 - If you add a new script extension or change placement conventions, update the related config and any tests in the same change.
 

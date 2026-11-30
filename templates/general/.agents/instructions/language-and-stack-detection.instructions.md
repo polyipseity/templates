@@ -14,12 +14,12 @@ applyTo: "AGENTS.md, .agents/instructions/**/*.md"
 ## Detection order
 
 - Start with the highest-signal files and directories:
-  - workspace-wide guidance such as `AGENTS.md`
-  - dependency manifests and lockfiles
-  - build, test, formatter, linter, and compiler configs
-  - CI workflows and repo scripts
-  - source directories, file extensions, and representative entrypoints
-  - editor settings and automation configs
+    - workspace-wide guidance such as `AGENTS.md`
+    - dependency manifests and lockfiles
+    - build, test, formatter, linter, and compiler configs
+    - CI workflows and repo scripts
+    - source directories, file extensions, and representative entrypoints
+    - editor settings and automation configs
 - Prefer multiple signals over a single clue when deciding that a stack is truly in use.
 - If evidence conflicts, document the ambiguity and avoid inventing hard rules until the repository structure clarifies the intended setup.
 

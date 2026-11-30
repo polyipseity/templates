@@ -21,20 +21,20 @@ applyTo: "AGENTS.md, .agents/instructions/**/*.md, opencode.json, .vscode/settin
 ## Config coordination
 
 - When you change an instruction about tooling, check the neighboring configs in the same pass:
-  - CI workflows
-  - editor automation
-  - dependency update automation
-  - formatting and line-ending config
-  - prompt files that tell agents how to run checks
+    - CI workflows
+    - editor automation
+    - dependency update automation
+    - formatting and line-ending config
+    - prompt files that tell agents how to run checks
 - Keep those files consistent so the repo does not describe one workflow while automating another.
 
 ## Validation guidance
 
 - For every detected stack, document how agents should validate changes:
-  - what to run
-  - where the commands are defined
-  - what files act as the source of truth
-  - what should be avoided when the stack is only partially initialized
+    - what to run
+    - where the commands are defined
+    - what files act as the source of truth
+    - what should be avoided when the stack is only partially initialized
 - When no runnable validation exists yet, say that explicitly and point to the files that would need to be added before validation can be automated.
 
 ## Adding new detailed instructions

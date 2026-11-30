@@ -7,9 +7,9 @@ applyTo: "package.json, pyproject.toml, bunfig.toml, prek.toml, opencode.json, .
 
 - Preserve Bun as the default orchestration runtime.
 - Keep version constraints intentional:
-  - `packageManager: bun@1.3.10`
+    - `packageManager: bun@1.3.10`
 - Keep canonical scripts coherent in `package.json`:
-  - `check`, `format`, `test`, `build`
+    - `check`, `format`, `test`, `build`
 - Ensure each script only references defined subscripts (for example, avoid dangling `check:*`/`format:*` entries).
 - Git hooks are managed by `prek.toml` (Prek is a Rust-based drop-in replacement for pre-commit). Keep hook stages aligned with `prek.toml`: `pre-commit` for formatting/linting, `commit-msg` for message validation, `pre-push` for tests. See <https://prek.j178.dev/> for details.
 - If Python tooling is enabled (`pyproject.toml` + `uv.lock`), prefer `uv run --locked ...` and keep CI/dependency automation aligned.

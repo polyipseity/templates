@@ -12,13 +12,13 @@
 ## Build and Test
 
 - Use the root scripts in `package.json` as the source of truth:
-  - `bun run check` — runs markdownlint, Prettier checks, Ruff, and Ty
-  - `bun run test` — runs `uv run --locked pytest`
-  - `bun run build` — runs `check` before `build:force`
-  - `bun run format` — fixes Markdown, Prettier-supported files, and Python
+    - `bun run check` — runs markdownlint, Prettier checks, Ruff, and Ty
+    - `bun run test` — runs `uv run --locked pytest`
+    - `bun run build` — runs `check` before `build:force`
+    - `bun run format` — fixes Markdown, Prettier-supported files, and Python
 - For fresh setup, CI installs dependencies with:
-  - `bun install --frozen-lockfile --ignore-scripts`
-  - `uv sync --locked`
+    - `bun install --frozen-lockfile --ignore-scripts`
+    - `uv sync --locked`
 - Prefer locked Python CLI runs (`uv run --locked ...`) to match CI and pre-commit hook behavior.
 - When a change affects validation or release automation, check both `.github/workflows/ci.yml` and `.github/workflows/commitlint.yml`.
 

@@ -10,21 +10,21 @@
 - This repository is a Bun + UV template for mixed JavaScript tooling and Python quality gates.
 - Python source and checks center on `src/`, `tests/`, `scripts/`, and `.agents/skills/**` (when present).
 - Runtime/config boundaries are file-driven:
-  - `package.json` + `bunfig.toml` for JS/task orchestration
-  - `pyproject.toml` for Python deps, lint/type/test config
-  - `opencode.json` for agent instruction/skill discovery
+    - `package.json` + `bunfig.toml` for JS/task orchestration
+    - `pyproject.toml` for Python deps, lint/type/test config
+    - `opencode.json` for agent instruction/skill discovery
 
 ## Build and Test
 
 - Install dependencies with Bun and UV:
-  - `bun install`
-  - `uv sync`
+    - `bun install`
+    - `uv sync`
 - Standard project checks:
-  - `bun run check`
-  - `bun run test`
-  - `bun run build`
+    - `bun run check`
+    - `bun run test`
+    - `bun run build`
 - Formatting:
-  - `bun run format`
+    - `bun run format`
 - Prefer locked Python tool execution through UV (for example, `uv run --locked ruff check`, `uv run --locked pytest`).
 
 ## Conventions

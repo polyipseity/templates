@@ -10,23 +10,23 @@
 - This repository is a UV-first Python quality-gates template, with Node.js used only where required by commit tooling.
 - Python source and checks center on `src/`, `tests/`, `scripts/`, and `.agents/skills/**` (when present).
 - Runtime/config boundaries are file-driven:
-  - `pyproject.toml` for Python deps, lint/type/test config
-  - `prek.toml` for pre-commit/push hook orchestration
-  - `.github/workflows/*.yml` for CI build/test policy
-  - `.commitlintrc.mjs` for commit message lint policy
-  - `opencode.json` for agent instruction/skill discovery
+    - `pyproject.toml` for Python deps, lint/type/test config
+    - `prek.toml` for pre-commit/push hook orchestration
+    - `.github/workflows/*.yml` for CI build/test policy
+    - `.commitlintrc.mjs` for commit message lint policy
+    - `opencode.json` for agent instruction/skill discovery
 
 ## Build and Test
 
 - Install dependencies with UV:
-  - `uv sync --locked`
+    - `uv sync --locked`
 - Standard project checks (as used in CI):
-  - `uv run --locked pytest`
-  - `uv run --locked rumdl check`
-  - `uv run --locked ruff check`
-  - `uv run --locked ruff format --check`
-  - `uv run --locked ty`
-  - `uv build`
+    - `uv run --locked pytest`
+    - `uv run --locked rumdl check`
+    - `uv run --locked ruff check`
+    - `uv run --locked ruff format --check`
+    - `uv run --locked ty`
+    - `uv build`
 - Prefer locked Python tool execution through UV (for example, `uv run --locked ruff check`, `uv run --locked pytest`).
 
 ## Conventions
