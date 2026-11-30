@@ -1,4 +1,4 @@
 extends = "../.rumdl.toml"
 
 [global]
-extend-disable = ["MD013", "MD036"]
+extend-disable = ["MD036"]
