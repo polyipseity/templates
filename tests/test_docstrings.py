@@ -7,9 +7,9 @@ that:
   module-level docstring.
 - Every exported function or class (listed in `__all__`) has a non-empty
   docstring.
-- Every variable assignment has an individual docstring in the form of a string
-  literal immediately following the assignment (PEP 257 attribute docstring), so
-  constants and configuration are documented close to their definitions.
+- Every module-scope assignment (including nested blocks, excluding function and
+  class bodies) has a string literal immediately following it (PEP 257 attribute
+  docstring), so constants and configuration stay documented.
 """
 
 import ast
@@ -367,8 +367,8 @@ async def test_all_top_level_definitions_have_docstrings() -> None:
 
     This enforces that all top-level `def`/`class` objects in modules under
     `src/`, `tests/`, and `scripts/` include non-empty docstrings — private and public
-    symbols alike — and that every assignment is followed by an attribute
-    docstring string literal.
+    symbols alike — and that every module-scope assignment (excluding function and
+    class bodies) is followed by an attribute docstring string literal.
     """
 
     failures: list[str] = []
