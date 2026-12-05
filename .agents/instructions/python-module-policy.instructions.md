@@ -14,7 +14,7 @@ applyTo: "tests/**/*.py,src/**/*.py,scripts/**/*.py,.agents/skills/**/*.py"
 - Do not use a list for `__all__`.
 - Docstring every top-level function, class, and method.
 - Docstring every nested function and nested class.
-- Put a string-literal docstring immediately above each top-level assignment.
+- Put a string-literal docstring immediately after each module-scope assignment (PEP 257 attribute docstring), including assignments inside nested blocks, but not inside function or class bodies.
 - Exported functions and classes named in `__all__` must also have non-empty docstrings.
 - Keep files friendly to Python 3.14, strict Ty, and Ruff.
 - Update the tests with any policy change.

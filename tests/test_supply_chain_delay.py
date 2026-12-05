@@ -19,14 +19,9 @@ from typing import Any
 
 import pytest
 
-"""Public API of this test module (empty)."""
 __all__ = ()
+"""Public API of this test module (empty)."""
 
-"""Paths to check relative to the repository root.
-
-Entries are ``(path, package_manager)`` pairs where ``package_manager`` is
-either ``"bun"`` or ``"uv"``.
-"""
 _CHECK_PATHS = (
     ("bunfig.toml", "bun"),
     ("pyproject.toml", "uv"),
@@ -35,9 +30,14 @@ _CHECK_PATHS = (
     ("templates/bun, uv/bunfig.toml", "bun"),
     ("templates/bun, uv/pyproject.toml", "uv"),
 )
+"""Paths to check relative to the repository root.
 
-"""Minimum acceptable delay in seconds for Bun."""
+Entries are ``(path, package_manager)`` pairs where ``package_manager`` is
+either ``"bun"`` or ``"uv"``.
+"""
+
 _BUN_MIN_DELAY_S = 432000  # 5 days
+"""Minimum acceptable delay in seconds for Bun."""
 
 
 def _load_toml(path: Path) -> dict[str, Any]:
