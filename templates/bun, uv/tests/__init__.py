@@ -1,4 +1,4 @@
 """Package initialization for tests."""
 
-"""Public API of the tests package."""
 __all__ = ()
+"""Public API of the tests package."""

@@ -13,7 +13,7 @@ applyTo: "**/*.py"
 - Add docstrings for:
     - all top-level functions, async functions, and classes
     - nested functions and methods
-    - top-level assignments/constants via an immediately preceding string-literal expression
+    - assignments/constants via a string-literal expression immediately after the statement (PEP 257 attribute docstring)
 - Use complete type annotations compatible with Ty strict mode (`python-version = "3.14"`).
 - Prefer top-level imports; avoid import-outside-top-level patterns unless there is a strong reason (`PLC0415` is enabled in Ruff).
 - When UV tooling is configured, validate/fix Python quality with:

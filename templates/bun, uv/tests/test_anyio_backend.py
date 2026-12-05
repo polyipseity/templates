@@ -4,8 +4,8 @@ These helpers exercise the fixtures defined in ``tests/conftest.py`` and
 provide a simple sanity check that the backend is configured as expected.
 """
 
-"""Public API of the anyio backend tests."""
 __all__ = ()
+"""Public API of the anyio backend tests."""
 
 
 def test_anyio_backend_name(anyio_backend_name: str):

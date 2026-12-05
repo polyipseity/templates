@@ -20,17 +20,17 @@ from collections.abc import AsyncIterator, Iterator
 import pytest
 from anyio import Path
 
-"""Public API of this test module (empty)."""
 __all__ = ()
+"""Public API of this test module (empty)."""
 
-"""Glob patterns relative to the repository root. Only files matching an
-include pattern and no exclude pattern are considered candidates."""
 _GLOB_SPEC = """
 .agents/skills/**/*.py
 src/**/*.py
 tests/**/*.py
 scripts/**/*.py
 """
+"""Glob patterns relative to the repository root. Only files matching an
+include pattern and no exclude pattern are considered candidates."""
 
 
 def _iter_glob_patterns(spec: str) -> Iterator[tuple[str, bool]]:

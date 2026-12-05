@@ -7,9 +7,9 @@ that:
   module-level docstring.
 - Every exported function or class (listed in `__all__`) has a non-empty
   docstring.
-- Every top-level variable (assignment/constant) has an individual docstring in
-  the form of a preceding string-literal expression statement, so constants and
-  configuration are documented close to their definitions.
+- Every variable assignment has an individual docstring in the form of a string
+  literal immediately following the assignment (PEP 257 attribute docstring), so
+  constants and configuration are documented close to their definitions.
 """
 
 import ast
@@ -18,17 +18,17 @@ from collections.abc import AsyncIterator, Iterator
 import pytest
 from anyio import Path
 
-"""Public API of this test module (empty: no symbols are exported)."""
 __all__ = ()
+"""Public API of this test module (empty: no symbols are exported)."""
 
-"""Glob patterns relative to the repository root. Only files matching an
-include pattern and no exclude pattern are considered candidates."""
 _GLOB_SPEC = """
 .agents/skills/**/*.py
 src/**/*.py
 tests/**/*.py
 scripts/**/*.py
 """
+"""Glob patterns relative to the repository root. Only files matching an
+include pattern and no exclude pattern are considered candidates."""
 
 
 def _iter_glob_patterns(spec: str) -> Iterator[tuple[str, bool]]:
@@ -146,136 +146,128 @@ def _find_def_node(node: ast.Module, name: str) -> ast.AST | None:
 
 
 def _iter_assignments_in_body(
-    body: list[ast.stmt], is_module: bool = False
-) -> Iterator[tuple[str, list[ast.stmt], int, bool]]:
-    """Yield (variable name, body, index, is_module) for assignments.
+    body: list[ast.stmt],
+) -> Iterator[tuple[str, list[ast.stmt], int]]:
+    """Yield (variable name, body, index) for assignments in a statement body.
 
-    ``is_module`` is True only when ``body`` is the top-level module body.
-    Nested blocks (if/for/while/with/try/match etc.) are visited recursively
-    with ``is_module`` forced to False.  This allows callers to distinguish
-    between the real module-level docstring and ordinary string literals used as
-    variable comments.
+    Nested blocks (``if``/``for``/``while``/``with``/``try``/``match``) are
+    visited recursively so constants declared inside them are held to the same
+    documentation rule. Function and class bodies are not visited; their
+    members are not module-level state.
     """
     for idx, stmt in enumerate(body):
         if isinstance(stmt, ast.Assign):
             for target in stmt.targets:
                 if isinstance(target, ast.Name):
-                    yield target.id, body, idx, is_module
+                    yield target.id, body, idx
         elif isinstance(stmt, ast.AnnAssign):
             target = stmt.target
             if isinstance(target, ast.Name):
-                yield target.id, body, idx, is_module
+                yield target.id, body, idx
         elif isinstance(stmt, ast.If):
-            yield from _iter_assignments_in_body(stmt.body, False)
+            yield from _iter_assignments_in_body(stmt.body)
             if stmt.orelse:
-                yield from _iter_assignments_in_body(stmt.orelse, False)
+                yield from _iter_assignments_in_body(stmt.orelse)
         elif isinstance(stmt, (ast.For, ast.AsyncFor)):
-            yield from _iter_assignments_in_body(stmt.body, False)
+            yield from _iter_assignments_in_body(stmt.body)
             if stmt.orelse:
-                yield from _iter_assignments_in_body(stmt.orelse, False)
+                yield from _iter_assignments_in_body(stmt.orelse)
         elif isinstance(stmt, ast.While):
-            yield from _iter_assignments_in_body(stmt.body, False)
+            yield from _iter_assignments_in_body(stmt.body)
             if stmt.orelse:
-                yield from _iter_assignments_in_body(stmt.orelse, False)
+                yield from _iter_assignments_in_body(stmt.orelse)
         elif isinstance(stmt, (ast.With, ast.AsyncWith)):
-            yield from _iter_assignments_in_body(stmt.body, False)
+            yield from _iter_assignments_in_body(stmt.body)
         elif isinstance(stmt, ast.Try):
-            yield from _iter_assignments_in_body(stmt.body, False)
+            yield from _iter_assignments_in_body(stmt.body)
             for handler in stmt.handlers:
-                yield from _iter_assignments_in_body(handler.body, False)
+                yield from _iter_assignments_in_body(handler.body)
             if stmt.orelse:
-                yield from _iter_assignments_in_body(stmt.orelse, False)
+                yield from _iter_assignments_in_body(stmt.orelse)
             if stmt.finalbody:
-                yield from _iter_assignments_in_body(stmt.finalbody, False)
+                yield from _iter_assignments_in_body(stmt.finalbody)
         elif isinstance(stmt, ast.Match):
             for case in stmt.cases:
-                yield from _iter_assignments_in_body(case.body, False)
+                yield from _iter_assignments_in_body(case.body)
         # Do not recurse into FunctionDef, AsyncFunctionDef, ClassDef
 
 
-def _iter_top_level_assignments(
+def _iter_assignments(
     node: ast.Module,
-) -> Iterator[tuple[str, list[ast.stmt], int, bool]]:
-    """Yield (variable name, body, index, is_module) for top-level assignments.
+) -> Iterator[tuple[str, list[ast.stmt], int]]:
+    """Yield (variable name, body, index) for every assignment in a module."""
+    yield from _iter_assignments_in_body(node.body)
 
-    The returned ``is_module`` flag is ``True`` only when the assignment occurs
-    directly in ``node.body`` (i.e. the true module scope).
+
+def _get_assignment_docstring(body: list[ast.stmt], stmt_index: int) -> str | None:
+    """Return the PEP 257 attribute docstring of an assignment, if present.
+
+    An attribute docstring is a string literal that immediately follows a
+    simple assignment. ``ast.get_docstring`` reads only the leading string of a
+    module, class, or function, so the sibling statement after the assignment
+    is inspected here. A blank string does not count as documentation.
     """
-    yield from _iter_assignments_in_body(node.body, True)
-
-
-def _get_assignment_docstring(
-    body: list[ast.stmt],
-    stmt_index: int,
-    is_module: bool = False,
-) -> str | None:
-    """Return the docstring for an assignment in a body, if present.
-
-    A variable's docstring is defined as the immediately preceding expression
-    statement in the same body whose value is a string literal. This mirrors
-    how function and class docstrings are represented in the AST.
-
-    The ``is_module`` flag signals that ``body`` is the module's top-level
-    body.  When ``is_module`` is ``True`` we special‑case the first statement in
-    the file: if an assignment immediately follows a string-expression it is
-    considered part of the *module* docstring rather than the variable's own
-    docstring, regardless of the literal's contents.  This avoids relying on
-    comparing text (which could differ after normalization) and correctly
-    handles files where the first docstring is followed by ``__all__`` or a
-    function definition.
-    """
-    if stmt_index == 0:
+    next_index = stmt_index + 1
+    if next_index >= len(body):
         return None
-
-    # first-statement check for module-level bodies
-    if is_module and stmt_index == 1:
-        prev_stmt = body[0]
-        if (
-            isinstance(prev_stmt, ast.Expr)
-            and isinstance(prev_stmt.value, ast.Constant)
-            and isinstance(prev_stmt.value.value, str)
-        ):
-            return None
-
-    prev_stmt = body[stmt_index - 1]
-    if (
-        isinstance(prev_stmt, ast.Expr)
-        and isinstance(prev_stmt.value, ast.Constant)
-        and isinstance(prev_stmt.value.value, str)
-    ):
-        doc = prev_stmt.value.value
-        if not doc.strip():
-            return None
-        return doc
-
-    return None
+    next_stmt = body[next_index]
+    if not isinstance(next_stmt, ast.Expr):
+        return None
+    value = next_stmt.value
+    if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
+        return None
+    doc = value.value
+    if not doc.strip():
+        return None
+    return doc
 
 
-# regression test for special-case behavior described in the issue
+def test_attribute_docstring_follows_assignment() -> None:
+    """A string literal immediately after an assignment documents it."""
+    src = '"""module doc"""\n\n__all__ = ()\n"""Public API."""\n'
+    node = ast.parse(src)
+    assert list(_iter_assignments(node)) == [("__all__", node.body, 1)]
+    assert _get_assignment_docstring(node.body, 1) == "Public API."
 
 
-def test_assignment_immediately_after_module_docstring_is_ignored() -> None:
-    """Assignment right after module docstring should not be treated as documented.
-
-    Covers the specific AST-position rule; a sibling test handles the same case
-    with a function definition.
-    """
+def test_module_docstring_does_not_document_the_next_assignment() -> None:
+    """The module docstring documents the module, not the first assignment."""
     src = '"""module doc"""\nFOO = 1\n'
     node = ast.parse(src)
-    assignments = list(_iter_top_level_assignments(node))
-    assert assignments == [("FOO", node.body, 1, True)]
+    assert list(_iter_assignments(node)) == [("FOO", node.body, 1)]
+    assert _get_assignment_docstring(node.body, 1) is None
 
-    # module-level special case
-    assert _get_assignment_docstring(node.body, 1, is_module=True) is None
-    # non-module behaviour still returns the literal
-    assert _get_assignment_docstring(node.body, 1, is_module=False) == "module doc"
+
+def test_assignment_needs_a_following_string() -> None:
+    """An assignment with no following string literal is undocumented."""
+    src = "FOO = 1\nBAR = 2\n"
+    node = ast.parse(src)
+    assert _get_assignment_docstring(node.body, 0) is None
+
+
+def test_blank_attribute_docstring_is_rejected() -> None:
+    """A whitespace-only string literal does not count as a docstring."""
+    src = 'FOO = 1\n"""   """\n'
+    node = ast.parse(src)
+    assert _get_assignment_docstring(node.body, 0) is None
+
+
+def test_nested_assignment_uses_the_same_rule() -> None:
+    """Assignments inside nested blocks are documented by a following string."""
+    src = 'if True:\n    FOO = 1\n    """FOO doc."""\n'
+    node = ast.parse(src)
+    assignments = list(_iter_assignments(node))
+    assert len(assignments) == 1
+    name, body, stmt_index = assignments[0]
+    assert name == "FOO"
+    assert _get_assignment_docstring(body, stmt_index) == "FOO doc."
 
 
 def test_def_immediately_after_module_docstring_is_flagged() -> None:
     """Ensure a function defined right after the module docstring is *not*
     treated as having that docstring.
 
-    The first test above covered assignments; this one verifies that the same
+    The tests above covered assignments; this one verifies that the same
     problematic layout doesn't trick the function-checking logic.  Future
     refactors should keep this behaviour.
     """
@@ -298,13 +290,12 @@ def test_shebang_and_assignment_are_ignored() -> None:
     """A shebang line before the module docstring should not affect detection.
 
     There used to be a bug where the shebang counted as a statement and the
-    docstring was mis‑attributed to subsequent variables.
+    docstring was mis-attributed to subsequent variables.
     """
     src = '#!/usr/bin/env python\n"""module doc"""\nFOO = 1\n'
     node = ast.parse(src)
-    assignments = list(_iter_top_level_assignments(node))
-    assert assignments == [("FOO", node.body, 1, True)]
-    assert _get_assignment_docstring(node.body, 1, is_module=True) is None
+    assert list(_iter_assignments(node)) == [("FOO", node.body, 1)]
+    assert _get_assignment_docstring(node.body, 1) is None
 
 
 def test_shebang_and_def_are_flagged() -> None:
@@ -321,8 +312,8 @@ async def test_modules_and_exported_objects_have_docstrings() -> None:
     """Assert each module and its exported/top-level objects have docstrings.
 
     In addition to checking module-level and exported function/class docstrings,
-    this test asserts that every top-level variable has an individual docstring
-    given by a preceding string-literal expression statement.
+    this test asserts that every assignment has an attribute docstring: a string
+    literal immediately following the assignment.
     """
 
     failures: list[str] = []
@@ -341,13 +332,13 @@ async def test_modules_and_exported_objects_have_docstrings() -> None:
             failures.append(f"{path}: missing module-level docstring")
             continue
 
-        # ensure that every top-level assignment/constant has its own docstring
-        # represented as a preceding string-literal expression statement
-        for var_name, body, stmt_index, is_module in _iter_top_level_assignments(node):
-            doc = _get_assignment_docstring(body, stmt_index, is_module=is_module)
+        # ensure that every tracked assignment has an attribute docstring:
+        # a string literal immediately following the assignment
+        for var_name, body, stmt_index in _iter_assignments(node):
+            doc = _get_assignment_docstring(body, stmt_index)
             if doc is None:
                 failures.append(
-                    f"{path}: top-level variable {var_name!r} is missing a docstring"
+                    f"{path}: variable {var_name!r} is missing an attribute docstring"
                 )
 
         exported = _extract_all_tuple(node)
@@ -376,8 +367,8 @@ async def test_all_top_level_definitions_have_docstrings() -> None:
 
     This enforces that all top-level `def`/`class` objects in modules under
     `src/`, `tests/`, and `scripts/` include non-empty docstrings — private and public
-    symbols alike — and that every top-level variable has an individual
-    docstring in the form of a preceding string-literal expression.
+    symbols alike — and that every assignment is followed by an attribute
+    docstring string literal.
     """
 
     failures: list[str] = []
@@ -399,12 +390,13 @@ async def test_all_top_level_definitions_have_docstrings() -> None:
                         f"{path}: top-level {name!r} is missing a docstring"
                     )
 
-        # ensure that every top-level assignment/constant has its own docstring
-        for var_name, body, stmt_index, is_module in _iter_top_level_assignments(node):
-            doc = _get_assignment_docstring(body, stmt_index, is_module=is_module)
+        # ensure that every tracked assignment has an attribute docstring:
+        # a string literal immediately following the assignment
+        for var_name, body, stmt_index in _iter_assignments(node):
+            doc = _get_assignment_docstring(body, stmt_index)
             if doc is None:
                 failures.append(
-                    f"{path}: top-level variable {var_name!r} is missing a docstring"
+                    f"{path}: variable {var_name!r} is missing an attribute docstring"
                 )
 
     if failures:

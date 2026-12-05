@@ -17,12 +17,9 @@ from os import PathLike
 import pytest
 from anyio import IncompleteRead, Path, run_process
 
-"""Public API of this test module (empty)."""
 __all__ = ()
+"""Public API of this test module (empty)."""
 
-
-"""Glob patterns relative to the repository root. Only files matching an
-include pattern and no exclude pattern are considered candidates."""
 _GLOB_SPEC = """
 scripts/*.bat
 scripts/*.cmd
@@ -30,6 +27,8 @@ scripts/*.ps1
 scripts/*.py
 scripts/*.sh
 """
+"""Glob patterns relative to the repository root. Only files matching an
+include pattern and no exclude pattern are considered candidates."""
 
 
 def _iter_glob_patterns(spec: str) -> Iterable[tuple[str, bool]]:
